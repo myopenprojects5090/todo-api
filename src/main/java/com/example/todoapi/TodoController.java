@@ -2,6 +2,9 @@ package com.example.todoapi;
 
 import java.util.List;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,8 +19,17 @@ public class TodoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Todo>> list() {
-        return ResponseEntity.ok(repo.findAll());
+    public ResponseEntity<Page<Todo>> list(
+            @RequestParam(required = false) Boolean done,
+            @PageableDefault(size = 20) Pageable pageable) {
+        
+        Page<Todo> result;
+        if (done != null) {
+            result = repo.findByDone(done, pageable);
+        } else {
+            result = repo.findAll(pageable);
+        }
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping
