@@ -1,6 +1,8 @@
 package com.example.todoapi;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import java.util.Objects;
 
 @Entity
 @Table(name = "todos")
@@ -10,6 +12,7 @@ public class Todo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Title is required")
     private String title;
 
     private boolean done;
@@ -29,4 +32,26 @@ public class Todo {
 
     public boolean isDone() { return done; }
     public void setDone(boolean done) { this.done = done; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Todo todo = (Todo) o;
+        return id != null && Objects.equals(id, todo.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Todo{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", done=" + done +
+                '}';
+    }
 }

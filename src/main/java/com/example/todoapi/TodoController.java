@@ -1,12 +1,12 @@
 package com.example.todoapi;
 
 import java.util.List;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/todos")
-@CrossOrigin(origins = "*")
 public class TodoController {
 
     private final TodoRepository repo;
@@ -16,17 +16,18 @@ public class TodoController {
     }
 
     @GetMapping
-    public List<Todo> list() {
-        return repo.findAll();
+    public ResponseEntity<List<Todo>> list() {
+        return ResponseEntity.ok(repo.findAll());
     }
 
     @PostMapping
-    public Todo create(@RequestBody Todo todo) {
-        return repo.save(todo);
+    public ResponseEntity<Todo> create(@Valid @RequestBody Todo todo) {
+        Todo saved = repo.save(todo);
+        return ResponseEntity.status(201).body(saved);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Todo> update(@PathVariable Long id, @RequestBody Todo updated) {
+    public ResponseEntity<Todo> update(@PathVariable Long id, @Valid @RequestBody Todo updated) {
         return repo.findById(id).map(existing -> {
             existing.setTitle(updated.getTitle());
             existing.setDone(updated.isDone());
